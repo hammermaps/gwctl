@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "restore": {
+    "/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/gwctl.csproj": {}
+  },
+  "projects": {
+    "/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/gwctl.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/gwctl.csproj",
+        "projectName": "gwctl",
+        "projectPath": "/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/gwctl.csproj",
+        "packagesPath": "/home/masterbee/.nuget/packages/",
+        "outputPath": "/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/masterbee/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "/usr/lib/dotnet/library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.100"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "Microsoft.Data.Sqlite": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            },
+            "Microsoft.NET.ILLink.Tasks": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.23, )",
+              "autoReferenced": true
+            },
+            "Npgsql": {
+              "target": "Package",
+              "version": "[9.0.2, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Runtime.linux-x64",
+              "version": "[9.0.23, 9.0.23]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.linux-x64",
+              "version": "[9.0.23, 9.0.23]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Runtime.linux-x64",
+              "version": "[9.0.23, 9.0.23]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/10.0.115/PortableRuntimeIdentifierGraph.json"
+        }
+      },
+      "runtimes": {
+        "linux-x64": {
+          "#import": []
+        }
+      }
+    }
+  }
+}

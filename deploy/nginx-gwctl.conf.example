@@ -1,0 +1,39 @@
+# nginx als TLS-Vorschaltung fuer gwctl
+#
+# gwctl selbst spricht kein TLS und uebertraegt Geraetepasswoerter im JSON.
+# Fuer den Fernzugriff immer ueber HTTPS veroeffentlichen und das Token
+# zusaetzlich am Proxy pruefen.
+#
+#   /etc/nginx/sites-available/gwctl.conf  -> nach sites-enabled verlinken
+
+server {
+    listen 443 ssl http2;
+    server_name gw.example.de;
+
+    ssl_certificate     /etc/letsencrypt/live/gw.example.de/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/gw.example.de/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    # nur das Managementsnetz
+    allow 10.0.0.0/8;
+    allow 192.168.0.0/16;
+    deny  all;
+
+    client_max_body_size 4m;
+
+    location / {
+        # Token-Pruefung schon am Proxy (Wert wie GWCTL_TOKEN)
+        if ($http_x_auth_token != "BITTE-DAS-GLEICHE-TOKEN") {
+            return 401;
+        }
+
+        proxy_pass         http://127.0.0.1:18080;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+}

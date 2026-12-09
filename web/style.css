@@ -1,0 +1,77 @@
+/* Zusatzstile zur Bootstrap-Oberflaeche (hell + dunkel ueber data-bs-theme) */
+
+body { min-height: 100vh; }
+
+/* gemeinsame Breite fuer Kopfleiste und Inhalt */
+.toolbar > .container,
+main.container { max-width: 1280px; }
+
+.toolbar {
+  background: var(--bs-body-bg);
+  z-index: 1030;
+  backdrop-filter: blur(6px);
+}
+
+/* Karten */
+.card {
+  border-color: var(--bs-border-color-translucent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+.card-header {
+  font-weight: 600;
+  background: var(--bs-tertiary-bg);
+}
+[data-bs-theme="dark"] .card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+
+/* Kennzahlen im Status */
+.kpi {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.kpi-label {
+  font-size: .75rem;
+  color: var(--bs-secondary-color);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+/* Tabellen */
+.table td, .table th { vertical-align: middle; }
+.table > :not(caption) > * > * { background-color: transparent; }
+
+/* Protokoll */
+.log {
+  padding: .75rem 1rem;
+  max-height: 40vh;
+  overflow: auto;
+  font-size: .8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+/* Formulare etwas kompakter */
+.form-label { color: var(--bs-secondary-color); }
+.font-monospace { font-size: .85em; }
+
+/* Einbettung in ein Portal: kompakter Kopf, kein Seitenrand, keine Doppelscrollbar */
+body.embed { min-height: 0; background: transparent; }
+body.embed .toolbar {
+  position: static;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+body.embed .toolbar .h5,
+body.embed .toolbar .text-secondary.small { display: none; }
+body.embed .toolbar > .container { max-width: none; padding-top: .35rem; padding-bottom: .35rem; }
+/* im Portal kommt das Token aus der URL - Eingabefeld waere nur verwirrend */
+body.embed .toolbar .input-group { display: none; }
+body.embed main.container { max-width: none; padding-top: .75rem; padding-bottom: .75rem; }
+body.embed .log { max-height: 24vh; }
+
+@media (max-width: 575.98px) {
+  .toolbar .input-group { width: 100% !important; }
+}

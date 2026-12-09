@@ -1,0 +1,2 @@
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/dist/linux-x64/gwctl.pdb
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/dist/linux-x64/gwctl

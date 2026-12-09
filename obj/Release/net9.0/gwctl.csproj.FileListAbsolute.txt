@@ -1,0 +1,14 @@
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/bin/Release/net9.0/gwctl
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/bin/Release/net9.0/gwctl.deps.json
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/bin/Release/net9.0/gwctl.runtimeconfig.json
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/bin/Release/net9.0/gwctl.dll
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/bin/Release/net9.0/gwctl.pdb
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/gwctl.GeneratedMSBuildEditorConfig.editorconfig
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/gwctl.AssemblyInfoInputs.cache
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/gwctl.AssemblyInfo.cs
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/gwctl.csproj.CoreCompileInputs.cache
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/gwctl.dll
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/refint/gwctl.dll
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/gwctl.pdb
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/gwctl.genruntimeconfig.cache
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/obj/Release/net9.0/ref/gwctl.dll

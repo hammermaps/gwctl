@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "dgSpecHash": "aKuVzppQfuU=",
+  "success": true,
+  "projectFilePath": "/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/gwctl.csproj",
+  "expectedPackageFiles": [
+    "/home/masterbee/.nuget/packages/microsoft.data.sqlite/9.0.0/microsoft.data.sqlite.9.0.0.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/microsoft.data.sqlite.core/9.0.0/microsoft.data.sqlite.core.9.0.0.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/8.0.2/microsoft.extensions.dependencyinjection.abstractions.8.0.2.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/microsoft.extensions.logging.abstractions/8.0.2/microsoft.extensions.logging.abstractions.8.0.2.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/microsoft.net.illink.tasks/9.0.23/microsoft.net.illink.tasks.9.0.23.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/npgsql/9.0.2/npgsql.9.0.2.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/sqlitepclraw.bundle_e_sqlite3/2.1.10/sqlitepclraw.bundle_e_sqlite3.2.1.10.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/sqlitepclraw.core/2.1.10/sqlitepclraw.core.2.1.10.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/sqlitepclraw.lib.e_sqlite3/2.1.10/sqlitepclraw.lib.e_sqlite3.2.1.10.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/sqlitepclraw.provider.e_sqlite3/2.1.10/sqlitepclraw.provider.e_sqlite3.2.1.10.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/system.memory/4.5.3/system.memory.4.5.3.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/microsoft.netcore.app.runtime.linux-x64/9.0.23/microsoft.netcore.app.runtime.linux-x64.9.0.23.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-x64/9.0.23/microsoft.aspnetcore.app.runtime.linux-x64.9.0.23.nupkg.sha512",
+    "/home/masterbee/.nuget/packages/microsoft.netcore.app.host.linux-x64/9.0.23/microsoft.netcore.app.host.linux-x64.9.0.23.nupkg.sha512"
+  ],
+  "logs": []
+}

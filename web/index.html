@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gwctl – SAM Gateway Konfigurator</title>
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Kopfleiste -->
+  <div class="toolbar sticky-top border-bottom">
+    <div class="container py-2 d-flex flex-wrap align-items-center gap-3">
+      <div>
+        <div class="h5 mb-0">SAM Gateway Konfigurator</div>
+        <div class="text-secondary small">gwctl · Fernkonfiguration mehrerer Anlagen</div>
+      </div>
+      <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge" :class="verbunden ? 'text-bg-success' : 'text-bg-secondary'">
+          {{ !verbunden ? 'nicht verbunden' : (token ? 'Server erreichbar' : 'automatisch angemeldet') }}
+        </span>
+        <div class="input-group input-group-sm" style="width: 22rem">
+          <span class="input-group-text">Token</span>
+          <input type="password" class="form-control" id="token-feld" v-model="token"
+                 :placeholder="verbunden ? 'automatisch (Cookie)' : 'X-Auth-Token'">
+          <button class="btn btn-outline-secondary" @click="speichereToken">speichern</button>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary" id="theme-knopf" @click="toggleTheme"
+                :title="theme === 'dark' ? 'helles Design' : 'dunkles Design'">
+          {{ theme === 'dark' ? '☀️ hell' : '🌙 dunkel' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container py-4">
+    <div class="row g-3">
+
+      <!-- Karte: Status -->
+      <div class="col-12 col-xl-8">
+        <div class="card">
+          <div class="card-header d-flex align-items-center">
+            <span>Status</span>
+            <span class="badge text-bg-secondary ms-2">{{ geraete.length }} Anlage(n) bekannt</span>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" @click="health(false)">aktualisieren</button>
+          </div>
+          <div class="card-body">
+            <div class="row row-cols-2 row-cols-md-4 g-3 text-center">
+              <div class="col">
+                <div class="kpi" :class="verbunden ? 'text-success' : 'text-danger'">{{ verbunden ? 'online' : 'offline' }}</div>
+                <div class="kpi-label">Server</div>
+              </div>
+              <div class="col">
+                <div class="kpi">{{ laeuft ? 'läuft' : 'bereit' }}</div>
+                <div class="kpi-label">Zustand</div>
+              </div>
+              <div class="col">
+                <div class="kpi">{{ geraete.length }}</div>
+                <div class="kpi-label">gefundene Anlagen</div>
+              </div>
+              <div class="col">
+                <div class="kpi">{{ log.length }}</div>
+                <div class="kpi-label">Protokolleinträge</div>
+              </div>
+            </div>
+            <hr class="my-3">
+            <div class="row g-2 small">
+              <div class="col-12 col-md-4">
+                <div class="kpi-label">aktuelles Ziel</div>
+                <div class="font-monospace" v-if="ziel.ip">{{ ziel.ip }}:{{ ziel.port }}
+                  <span class="text-secondary">· Passwort {{ ziel.password ? 'gesetzt' : 'fehlt' }}</span>
+                </div>
+                <div class="text-secondary" v-else>noch nicht gewählt</div>
+              </div>
+              <div class="col-12 col-md-3">
+                <div class="kpi-label">Batch-Liste</div>
+                <div>{{ parseListe().length }} Anlage(n)</div>
+              </div>
+              <div class="col-12 col-md-5">
+                <div class="kpi-label">letzter Eintrag</div>
+                <div class="text-truncate">{{ log[0] || '—' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Direkt ansprechen -->
+      <div class="col-12 col-xl-4">
+        <div class="card h-100">
+          <div class="card-header">Anlage direkt ansprechen</div>
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-8">
+                <label class="form-label small mb-0">IP-Adresse</label>
+                <input class="form-control form-control-sm" v-model="form.ip" placeholder="192.168.1.50">
+              </div>
+              <div class="col-4">
+                <label class="form-label small mb-0">Port</label>
+                <input type="number" class="form-control form-control-sm" v-model.number="form.port">
+              </div>
+              <div class="col-12">
+                <label class="form-label small mb-0">MAC (optional)</label>
+                <input class="form-control form-control-sm font-monospace" v-model="form.mac" placeholder="00:11:22:33:44:55">
+              </div>
+              <div class="col-6">
+                <label class="form-label small mb-0">Benutzer</label>
+                <input class="form-control form-control-sm" v-model="form.user">
+              </div>
+              <div class="col-6">
+                <label class="form-label small mb-0">Passwort</label>
+                <input type="password" class="form-control form-control-sm" id="form-passwort" v-model="form.password">
+              </div>
+              <div class="col-12 form-check mt-1 ms-1">
+                <input class="form-check-input" type="checkbox" id="noscan" v-model="form.noScan">
+                <label class="form-check-label small" for="noscan">kein Broadcast (nur TCP-Direktverbindung)</label>
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-sm btn-outline-primary" :disabled="laeuft" @click="probe">Gerät prüfen</button>
+              <button class="btn btn-sm btn-outline-secondary" :disabled="laeuft" @click="uebernehmen(form)">als Ziel setzen</button>
+            </div>
+            <div v-if="info" class="alert alert-info mt-3 mb-0 small">
+              <div><strong>{{ info.name }}</strong> · Typ {{ info.type }} · FW {{ info.firmware }} · HW {{ info.hardware }}</div>
+              <div class="font-monospace">{{ info.mac }} — {{ info.ip }}:{{ info.port }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Suche -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header d-flex flex-wrap align-items-center gap-2">
+            <span>Anlagen suchen (UDP-Broadcast)</span>
+            <div class="ms-auto d-flex gap-2 align-items-center">
+              <label class="small text-secondary mb-0">Timeout</label>
+              <input type="number" min="1" max="30" class="form-control form-control-sm" style="width:5rem" v-model.number="scanTimeout">
+              <button class="btn btn-sm btn-primary" :disabled="laeuft" @click="scan">Scannen</button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-sm table-hover mb-0 align-middle">
+              <thead><tr>
+                <th>MAC</th><th>Typ</th><th>FW</th><th>HW</th><th>Name</th><th>IP</th><th>Hazard</th><th></th>
+              </tr></thead>
+              <tbody>
+                <tr v-if="!geraete.length"><td colspan="8" class="text-secondary p-3">
+                  Noch kein Gerät gefunden – „Scannen“ ausführen oder rechts eine Anlage direkt eintragen.
+                </td></tr>
+                <tr v-for="g in geraete" :key="g.mac + g.ip">
+                  <td class="font-monospace small">{{ g.mac }}</td>
+                  <td>{{ g.type }}</td>
+                  <td>{{ g.firmware }}</td>
+                  <td>{{ g.hardware }}</td>
+                  <td>{{ g.name }}</td>
+                  <td>{{ g.ip }}</td>
+                  <td class="font-monospace small">{{ ((g.loginHazard ?? 0) >>> 0).toString(16).padStart(4,'0') }}</td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary" @click="uebernehmen(g)">übernehmen</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Lesen -->
+      <div class="col-12 col-xl-6" id="karte-konfig">
+        <div class="card h-100">
+          <div class="card-header d-flex align-items-center gap-2">
+            <span>Konfiguration lesen</span>
+            <select class="form-select form-select-sm ms-auto" style="max-width: 22rem" v-model="zielIndex">
+              <option :value="-1">— manuelle Eingabe —</option>
+              <option v-for="(g,i) in geraete" :key="g.mac" :value="i">{{ g.ip }} · {{ g.mac }}</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-7"><label class="form-label small mb-0">IP</label>
+                <input class="form-control form-control-sm" id="ziel-ip" v-model="ziel.ip"></div>
+              <div class="col-5"><label class="form-label small mb-0">Port</label>
+                <input type="number" class="form-control form-control-sm" v-model.number="ziel.port"></div>
+              <div class="col-12"><label class="form-label small mb-0">MAC (optional)</label>
+                <input class="form-control form-control-sm font-monospace" v-model="ziel.mac"></div>
+              <div class="col-6"><label class="form-label small mb-0">Benutzer</label>
+                <input class="form-control form-control-sm" v-model="ziel.user"></div>
+              <div class="col-6"><label class="form-label small mb-0">Passwort</label>
+                <input type="password" class="form-control form-control-sm" id="ziel-passwort" v-model="ziel.password"></div>
+            </div>
+            <button class="btn btn-sm btn-primary mt-3" :disabled="laeuft" @click="lesen">Konfiguration lesen</button>
+
+            <div v-if="gelesen" class="alert alert-success mt-3 mb-0 small">
+              {{ gelesen.size }} Byte empfangen
+              <div class="mt-2 d-flex gap-2 flex-wrap">
+                <button class="btn btn-sm btn-outline-success" @click="download(gelesen.ktc, dateiname('ktc'))">.ktc herunterladen</button>
+                <button class="btn btn-sm btn-outline-secondary" @click="kopiere(gelesen.config)">Rahmen (Base64) kopieren</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Schreiben -->
+      <div class="col-12 col-xl-6">
+        <div class="card h-100">
+          <div class="card-header">Konfiguration schreiben</div>
+          <div class="card-body">
+            <label class="form-label small mb-0">.ktc-Datei wählen</label>
+            <input type="file" accept=".ktc,.bin" class="form-control form-control-sm" @change="dateiWaehlen">
+            <div class="form-text">Der Rahmen wird unverändert gesendet (Typ K → S). Das Passwort muss zum Rahmen passen.</div>
+            <label class="form-label small mt-3 mb-0">oder Rahmen als Base64</label>
+            <textarea class="form-control form-control-sm font-monospace" rows="4" id="rahmen-base64" v-model="rahmenBase64"
+                      placeholder="KTWM… als Base64"></textarea>
+            <button class="btn btn-sm btn-warning mt-3" :disabled="laeuft || !rahmenBase64" @click="schreiben">
+              Konfiguration schreiben
+            </button>
+            <div v-if="geschrieben" class="alert alert-warning mt-3 mb-0 small">
+              {{ geschrieben }} Byte geschrieben – Gerät hat quittiert.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Konfigurationsmasken -->
+      <div class="col-12" id="karte-masken">
+        <div class="card">
+          <div class="card-header d-flex flex-wrap align-items-center gap-2">
+            <span>Konfigurationsmasken</span>
+            <span class="small text-secondary" v-if="!felder">Struktur nur bei Geräten mit 2290-Byte-Block (Firmware 2.x, Typ 5015)</span>
+            <div class="ms-auto d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary" @click="standardFelder">Standardwerte</button>
+              <button class="btn btn-sm btn-primary" :disabled="!felder || laeuft" @click="schreibeFelder">Masken schreiben</button>
+            </div>
+          </div>
+          <div class="card-body" v-if="felder">
+            <div class="accordion" id="masken">
+              <div class="accordion-item" v-for="m in masken" :key="m.id">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#' + m.id">
+                    {{ m.titel }}
+                  </button>
+                </h2>
+                <div :id="m.id" class="accordion-collapse collapse" data-bs-parent="#masken">
+                  <div class="accordion-body">
+                    <div class="row g-2">
+                      <div class="col-12 col-md-6" v-for="f in m.felder" :key="f.pfad">
+                        <label class="form-label small mb-0">{{ f.titel }}</label>
+                        <div v-if="f.typ === 'bool'" class="form-check form-switch">
+                          <input class="form-check-input" type="checkbox" :id="'m_' + f.pfad"
+                                 :checked="wert(f.pfad)" @change="setzeWert(f.pfad, $event.target.checked)">
+                        </div>
+                        <select v-else-if="f.typ === 'auswahl'" class="form-select form-select-sm"
+                                :id="'m_' + f.pfad" :value="wert(f.pfad)"
+                                @change="setzeWert(f.pfad, Number($event.target.value))">
+                          <option v-for="o in f.optionen" :key="o[0]" :value="o[0]">{{ o[1] }}</option>
+                        </select>
+                        <textarea v-else-if="f.typ === 'json'" class="form-control form-control-sm font-monospace" :id="'m_' + f.pfad"
+                                  rows="3" :value="jsonText(f.pfad)" @change="setzeJson(f.pfad, $event.target.value)"></textarea>
+                        <input v-else class="form-control form-control-sm" :id="'m_' + f.pfad"
+                               :type="f.typ === 'zahl' ? 'number' : 'text'" :value="wert(f.pfad)"
+                               @input="setzeWert(f.pfad, f.typ === 'zahl' ? Number($event.target.value) : $event.target.value)">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body" v-else>
+            <div class="text-secondary small">Zuerst „Konfiguration lesen“ – dann füllen sich die Masken.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Mehrere Anlagen -->
+      <div class="col-12 col-xl-5">
+        <div class="card h-100">
+          <div class="card-header d-flex">
+            <span>Mehrere Anlagen</span>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" @click="listeAusScan">aus Scan füllen</button>
+          </div>
+          <div class="card-body">
+            <label class="form-label small mb-0">eine Zeile pro Anlage: <span class="font-monospace">ip;passwort</span></label>
+            <textarea class="form-control font-monospace" rows="6" id="batch-liste" v-model="batchListe"
+                      placeholder="192.168.1.50;Kundendienst&#10;192.168.1.51;Kundendienst"></textarea>
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+              <button class="btn btn-sm btn-primary" :disabled="laeuft" @click="alleLesen">alle lesen</button>
+              <button class="btn btn-sm btn-outline-primary" :disabled="laeuft" @click="allePruefen">alle prüfen</button>
+              <span class="ms-auto small text-secondary align-self-center" v-if="batchLaufend">{{ batchFertig }} / {{ batchGesamt }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Ergebnisse -->
+      <div class="col-12 col-xl-7">
+        <div class="card h-100">
+          <div class="card-header d-flex">
+            <span>Ergebnisse</span>
+            <button class="btn btn-sm btn-outline-success ms-auto" v-if="ergebnisse.length" @click="alleHerunterladen">
+              alle .ktc herunterladen
+            </button>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-sm mb-0 align-middle" v-if="ergebnisse.length">
+              <thead><tr><th>IP</th><th>Status</th><th>Größe</th><th>Meldung</th><th></th></tr></thead>
+              <tbody>
+                <tr v-for="e in ergebnisse" :key="e.ip">
+                  <td class="font-monospace small">{{ e.ip }}</td>
+                  <td><span class="badge" :class="e.ok ? 'text-bg-success' : 'text-bg-danger'">{{ e.ok ? 'ok' : 'Fehler' }}</span></td>
+                  <td>{{ e.size || '–' }}</td>
+                  <td class="small text-secondary">{{ e.error || '' }}</td>
+                  <td class="text-end">
+                    <button v-if="e.ktc" class="btn btn-sm btn-outline-success"
+                            @click="download(e.ktc, e.ip.replaceAll('.','_') + '.ktc')">.ktc</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div v-else class="p-3 text-secondary small">Noch keine Batch-Ergebnisse.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Datenbank & Statistik -->
+      <div class="col-12" id="karte-daten">
+        <div class="card">
+          <div class="card-header d-flex flex-wrap align-items-center gap-2">
+            <span>Datenbank &amp; Statistik</span>
+            <span class="badge text-bg-secondary font-monospace" v-if="dbInfo">{{ dbInfo.db }}</span>
+            <span class="small text-secondary" v-if="dbInfo">
+              <span v-if="dbInfo.zeilen !== null && dbInfo.zeilen !== undefined">{{ dbInfo.zeilen }} Zeilen</span>
+              <span v-if="dbInfo.von"> · {{ kurz(dbInfo.von) }} – {{ kurz(dbInfo.bis) }}</span>
+            </span>
+            <div class="ms-auto d-flex gap-2 flex-wrap">
+              <button class="btn btn-sm btn-outline-primary" :disabled="datenLaeuft" @click="sammellauf">Sammellauf</button>
+              <button class="btn btn-sm btn-outline-secondary" :disabled="datenLaeuft" @click="verdichten(2)">verdichten (2 T)</button>
+              <button class="btn btn-sm btn-outline-secondary" :disabled="datenLaeuft" @click="aufraeumen(365)">aufräumen (365 T)</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-2 align-items-end mb-3">
+              <div class="col-6 col-md-3">
+                <label class="form-label small mb-0">Anlage</label>
+                <select class="form-select form-select-sm" v-model="statSite">
+                  <option value="">alle Anlagen</option>
+                  <option v-for="a in anlagen" :key="a.name" :value="a.name">{{ a.name }}</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small mb-0">Zeitraum Rohdaten</label>
+                <select class="form-select form-select-sm" v-model.number="statHours">
+                  <option :value="1">1 Stunde</option>
+                  <option :value="24">24 Stunden</option>
+                  <option :value="168">7 Tage</option>
+                  <option :value="720">30 Tage</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small mb-0">Tagesaggregate</label>
+                <select class="form-select form-select-sm" v-model.number="statTage" @change="ladeTageswerte">
+                  <option :value="7">7 Tage</option>
+                  <option :value="30">30 Tage</option>
+                  <option :value="90">90 Tage</option>
+                  <option :value="365">365 Tage</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3 d-flex align-items-end">
+                <button class="btn btn-sm btn-primary w-100" :disabled="datenLaeuft" @click="ladeStatistik">
+                  Statistik laden
+                </button>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-xl-7">
+                <div class="d-flex align-items-center mb-1">
+                  <span class="small text-uppercase text-secondary">Rohdaten (min / max / Mittel / letzter)</span>
+                  <span class="ms-auto small text-secondary" v-if="statZeit">Stand {{ statZeit }}</span>
+                </div>
+                <div class="table-responsive" style="max-height: 22rem; overflow-y: auto;">
+                  <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead class="sticky-top">
+                      <tr>
+                        <th>Anlage</th><th>FC</th><th class="text-end">Reg</th>
+                        <th class="text-end">n</th><th class="text-end">min</th>
+                        <th class="text-end">max</th><th class="text-end">Mittel</th><th class="text-end">letzter</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="s in statistik" :key="s.anlage + s.funktion + s.register">
+                        <td class="small">{{ s.anlage }}</td>
+                        <td class="small text-secondary">{{ s.funktion }}</td>
+                        <td class="text-end font-monospace">{{ s.register }}</td>
+                        <td class="text-end">{{ s.anzahl }}</td>
+                        <td class="text-end font-monospace">{{ s.min }}</td>
+                        <td class="text-end font-monospace">{{ s.max }}</td>
+                        <td class="text-end font-monospace">{{ s.mittel }}</td>
+                        <td class="text-end font-monospace fw-semibold">{{ s.letzter }}</td>
+                      </tr>
+                      <tr v-if="!statistik.length">
+                        <td colspan="8" class="text-secondary small p-3">
+                          Keine Werte im gewählten Zeitraum – Token gesetzt? Sammellauf gestartet?
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="col-12 col-xl-5">
+                <div class="d-flex align-items-center mb-1">
+                  <span class="small text-uppercase text-secondary">Tagesaggregate</span>
+                  <span class="badge text-bg-secondary ms-auto">{{ tageswerte.length }}</span>
+                </div>
+                <div class="table-responsive" style="max-height: 22rem; overflow-y: auto;">
+                  <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead class="sticky-top">
+                      <tr>
+                        <th>Tag</th><th>Anlage</th><th class="text-end">Reg</th>
+                        <th class="text-end">n</th><th class="text-end">min</th>
+                        <th class="text-end">max</th><th class="text-end">Mittel</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="t in tageswerte" :key="t.tag + t.anlage + t.funktion + t.register">
+                        <td class="small font-monospace">{{ t.tag }}</td>
+                        <td class="small">{{ t.anlage }}</td>
+                        <td class="text-end font-monospace">{{ t.register }}</td>
+                        <td class="text-end">{{ t.anzahl }}</td>
+                        <td class="text-end font-monospace">{{ t.min }}</td>
+                        <td class="text-end font-monospace">{{ t.max }}</td>
+                        <td class="text-end font-monospace">{{ t.mittel }}</td>
+                      </tr>
+                      <tr v-if="!tageswerte.length">
+                        <td colspan="7" class="text-secondary small p-3">
+                          Noch keine Aggregate – „verdichten“ ausführen.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte: Protokoll -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header d-flex">
+            <span>Protokoll</span>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" @click="log = []">leeren</button>
+          </div>
+          <div class="card-body p-0">
+            <pre class="log mb-0">{{ log.join('\n') || 'keine Einträge' }}</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <footer class="mt-4 text-secondary small">
+      Ports: UDP 4800 (Suche) · TCP 4801 (Session) · HTTP-API dieses Servers.
+      Alle Aktionen laufen über <span class="font-monospace">/v1/*</span> und benötigen das Token.
+    </footer>
+  </main>
+</div>
+
+<script src="/vendor/bootstrap.bundle.min.js"></script>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+﻿zeit;anlage;unit;funktion;start;anzahl;werte;fehler
+2026-12-08T22:07:23Z;Haus Nord;1;input;0;4;1234,5678,0,0;
+2026-12-08T22:07:23Z;Haus Nord;1;holding;0;2;0,0;
+2026-12-08T22:07:23Z;Haus Sued;2;holding;0;4;5512,4780,21,3;
+2026-12-08T22:07:23Z;Haus West;2;holding;0;2;5512,4780;
+2026-12-08T22:07:23Z;Haus Nord;1;input;0;4;1234,5678,0,0;
+2026-12-08T22:07:23Z;Haus Nord;1;holding;0;2;0,0;
+2026-12-08T22:07:23Z;Haus Sued;2;holding;0;4;5512,4780,21,3;
+2026-12-08T22:07:23Z;Haus West;2;holding;0;2;5512,4780;
+2026-12-08T22:07:33Z;Haus Nord;1;input;0;4;1234,5678,0,0;
+2026-12-08T22:07:33Z;Haus Nord;1;holding;0;2;0,0;
+2026-12-08T22:07:33Z;Haus Sued;2;holding;0;4;5512,4780,21,3;
+2026-12-08T22:07:33Z;Haus West;2;holding;0;2;5512,4780;
+2026-12-08T22:08:01Z;Haus Nord;1;input;0;4;1234,5678,0,0;
+2026-12-08T22:08:01Z;Haus Nord;1;holding;0;2;0,0;
+2026-12-08T22:08:01Z;Haus Sued;2;holding;0;4;5512,4780,21,3;
+2026-12-08T22:08:01Z;Haus West;2;holding;0;2;5512,4780;
+2026-12-08T22:08:31Z;Haus Nord;1;input;0;4;1234,5678,0,0;
+2026-12-08T22:08:31Z;Haus Nord;1;holding;0;2;0,0;
+2026-12-08T22:08:31Z;Haus Sued;2;holding;0;4;5512,4780,21,3;
+2026-12-08T22:08:31Z;Haus West;2;holding;0;2;5512,4780;

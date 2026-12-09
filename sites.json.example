@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Haus Nord",
+    "host": "192.168.1.50",
+    "port": 502,
+    "unit": 1,
+    "aes": null,
+    "register": [
+      { "fc": "holding", "start": 0, "count": 6 },
+      { "fc": "input",   "start": 0, "count": 4 }
+    ]
+  },
+  {
+    "name": "Haus Sued",
+    "host": "192.168.1.51",
+    "port": 502,
+    "unit": 2,
+    "aes": null,
+    "register": [
+      { "fc": "holding", "start": 0, "count": 6 }
+    ]
+  }
+]

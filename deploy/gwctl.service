@@ -1,0 +1,57 @@
+[Unit]
+Description=SAM Gateway Konfigurator Server (gwctl)
+Documentation=file:/opt/gwctl/DOKUMENTATION.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gwctl
+Group=gwctl
+WorkingDirectory=/opt/gwctl
+
+# Alle Einstellungen kommen aus dieser Datei (siehe gwctl.env.example).
+# Fehlt sie, startet der Dienst mit den Standardwerten.
+EnvironmentFile=-/etc/gwctl/gwctl.env
+Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
+Environment=DOTNET_NOLOGO=1
+
+ExecStart=/opt/gwctl/gwctl serve
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+KillSignal=SIGINT
+UMask=0027
+
+# /var/lib/gwctl wird angelegt und ist der einzige schreibbare Pfad
+# (ProtectSystem=strict macht sonst auch /var read-only).
+StateDirectory=gwctl
+StateDirectoryMode=0750
+
+# Haertung
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+# SystemCallFilter absichtlich nicht gesetzt: .NET braucht membarrier/io_uring-
+# Varianten, die je nach Distribution nicht in @system-service liegen.
+# Bei Bedarf mit "systemd-analyze syscall-filter" pruefen.
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+# Logs gehen an journald (stdout/stderr des Dienstes)
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

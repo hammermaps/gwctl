@@ -1,0 +1,16 @@
+{
+  "_hinweis": "Beispielprofil fuer tools/mock_trovis5573.py. Die Registernummern sind NICHT herstellerbelegt; sie ersetzen das eingebaute Simulationsprofil, sobald eine echte TROVIS-5573-Registerliste vorliegt. Typ: temp = 0,1 °C signed, int = Rohwert, mode = Betriebsart 0..5. zugriff: r oder rw.",
+  "holding": {
+    "0":  {"name": "Aussentemperatur",     "typ": "temp", "zugriff": "r"},
+    "1":  {"name": "Vorlauf RK1",          "typ": "temp", "zugriff": "r"},
+    "2":  {"name": "Ruecklauf RK1",        "typ": "temp", "zugriff": "r"},
+    "4":  {"name": "Sollwert Vorlauf RK1", "typ": "temp", "zugriff": "rw"},
+    "5":  {"name": "Betriebsart RK1",      "typ": "mode", "zugriff": "rw"}
+  },
+  "input": {
+    "0": {"name": "Vorlauf RK1 (Ist)",     "typ": "temp", "zugriff": "r"}
+  },
+  "coils": {
+    "0": {"name": "Pumpe RK1",             "typ": "int",  "zugriff": "r"}
+  }
+}

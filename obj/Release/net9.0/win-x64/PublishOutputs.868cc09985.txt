@@ -1,0 +1,1 @@
+/home/masterbee/Dokumente/SAM-MOBILE_HOME-Gateway_V2.5.3/gwctl/dist/win-x64/gwctl.exe
